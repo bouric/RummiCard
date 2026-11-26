@@ -984,3 +984,26 @@ header .brand span { color: var(--gold); }
 /* Le libellé « Votre main » se dore avec elle : sur un téléphone, l'anneau
    est au bord de l'écran et passe inaperçu, pas le mot. */
 #rackwrap.atoi .racklabel { color: var(--gold); }
+
+/* ---- Les étiquettes des joueurs sur tablette ------------------------
+   Douze pixels, c'est la taille d'un téléphone tenu à trente centimètres.
+   Un iPad se regarde à bout de bras, souvent posé sur la table, et le même
+   douze y devient une ligne de fourmis.
+
+   La place ne manquait pas, et c'est mesuré plutôt que supposé. En paysage,
+   742 pixels sont disponibles entre les boutons d'icônes : les six
+   étiquettes et leurs noms en occupent 635 à douze pixels, 716 à quinze.
+   En portrait, 541 disponibles pour 404 à trois joueurs — la marge y est
+   plus large encore.
+
+   Quinze et non seize : seize tiendrait aussi, mais en resserrant le
+   rembourrage, et à six joueurs la marge tombait à un pixel. Quinze garde
+   les noms de deux à six joueurs sans toucher aux proportions des
+   pastilles.
+
+   Le téléphone garde ses 11,5 px : là, chaque pixel compte encore, et le
+   compte de la pioche cède déjà sa place aux noms. */
+@media (min-width: 621px) {
+  #oppmini .mini { font-size: 15px; }
+  #oppmini .mini b { font-size: 14px; }
+}
