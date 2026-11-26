@@ -1007,3 +1007,8 @@ header .brand span { color: var(--gold); }
   #oppmini .mini { font-size: 15px; }
   #oppmini .mini b { font-size: 14px; }
 }
+
+/* Le bouton plein a besoin, lui aussi, de dire qu'il n'est pas prêt : sans
+   cela « Ouvrir une partie » gardait son or alors qu'il ne répondait pas,
+   faute d'un nom saisi. */
+.cta:disabled { opacity: .34; box-shadow: none; }

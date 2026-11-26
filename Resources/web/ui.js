@@ -3128,6 +3128,9 @@
      sorte qu'un tunnel ou un téléphone endormi ne coûte pas un tour.
      Redemander plutôt que compter nous-mêmes : l'horloge qui décide doit
      être celle du serveur, pas celle du plus impatient. */
+  /* Le code reçu par lien, mis de côté le temps qu'on se donne un nom :
+     sans lui, l'ami qui ouvre le lien devrait le retaper. */
+  var codeAttendu = null;
   var RELANCE_MS = 10000;
   /* En deçà, on n'a pas eu le temps de regarder ailleurs. */
   var ATTENTE_CARILLON = 6000;
@@ -3245,7 +3248,11 @@
   }
 
   function rejoindrePartie(code, places) {
-    if (!RESEAU.disponible()) { info(TR('res.pasDeServeur'), 'bad'); return false; }
+    if (!RESEAU.disponible()) { montrerMessage(TR('res.pasDeServeur'), TR('res.titre')); return false; }
+    /* Dernier filet : l'interface éteint déjà ses boutons, mais le lien reçu
+       par message, lui, entre sans passer par le formulaire. */
+    if (!prefs.nom) { codeAttendu = code; montrerAmis(null); return false; }
+    codeAttendu = null;          // il a servi : qu'il ne reparaisse pas plus tard
     brancherReseau();
     reseau = { siege: -1, places: places || 2, ordreMain: null };
     if (!RESEAU.connecter(code, places || 2, prefs.nom || '')) {
@@ -3354,7 +3361,8 @@
         TR('res.ouvrir') + '</button></div>' +
         '<p class="resou">' + TR('res.ou') + '</p>' +
         '<div class="row"><input id="amisCode" class="codein" maxlength="12" ' +
-        'autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="' +
+        'autocomplete="off" autocapitalize="characters" spellcheck="false" value="' +
+        echapper(codeAttendu || '') + '" placeholder="' +
         TR('res.codeIci') + '"><button class="btn" id="amisRejoindre">' +
         TR('res.rejoindre') + '</button></div>';
     } else {
@@ -3413,10 +3421,34 @@
     ov.innerHTML = html;
     ov.classList.remove('hidden');
 
-    function retenirNom() {
+    function nomSaisi() {
       var e = $('#amisNom');
-      prefs.nom = e ? (e.value || '').trim().slice(0, 20) : '';
+      return e ? (e.value || '').trim().slice(0, 20) : '';
+    }
+
+    function retenirNom() {
+      prefs.nom = nomSaisi();
       savePrefs();
+    }
+
+    /* Sans nom, on n'entre pas : à la table, « Joueur 2 » ne dit rien à
+       personne — ni à qui joue contre vous, ni à vous quand on vous annonce
+       que « Joueur 3 » a quitté la partie. Les boutons restent donc éteints
+       tant que le champ est vide, plutôt que de laisser partir puis de
+       refuser : un bouton éteint se comprend avant d'être cliqué. */
+    function majBoutonsAmis() {
+      var pret = nomSaisi().length > 0;
+      var o = $('#amisOuvrir'), j = $('#amisRejoindre');
+      if (o) o.disabled = !pret;
+      if (j) j.disabled = !pret;
+    }
+    if ($('#amisNom')) {
+      $('#amisNom').oninput = majBoutonsAmis;
+      majBoutonsAmis();
+      /* Le champ prend la main de lui-même : c'est la première chose à
+         faire, et sur un téléphone cela ouvre le clavier sans un geste de
+         plus. */
+      try { $('#amisNom').focus(); } catch (e) { /* sans conséquence */ }
     }
     if ($('#amisOuvrir')) {
       $('#amisOuvrir').onclick = function () {
@@ -4341,7 +4373,11 @@
      que quelqu'un a changé de langue. */
   (function () {
     var code = codeDeLAdresse();
-    if (code && RESEAU.disponible()) rejoindrePartie(code, nVirtual + 1);
+    if (code && RESEAU.disponible()) {
+      /* rejoindrePartie ouvrira le formulaire si le nom manque, le code
+         déjà rempli : il n'y aura qu'à se nommer. */
+      rejoindrePartie(code, nVirtual + 1);
+    }
   })();
   buildMenu();
 
