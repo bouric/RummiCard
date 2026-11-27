@@ -1981,7 +1981,8 @@
   var toastTimer = null;
   /* ---- Ou parlent les informations ? -----------------------------
      Un seul chemin, et c'est l'appareil qui decide : la barre du bas quand
-     elle existe — ordinateur, iPad en paysage —, une bulle en haut sinon —
+     elle existe — ordinateur, iPad en paysage —, une bulle au milieu de
+     l'ecran sinon —
      iPad en portrait, iPhone. Une bulle par-dessus une barre vide serait deux
      endroits pour une seule chose, et l'oeil ne saurait plus ou regarder.
      Dans la barre, le message chasse un instant celui du contexte, puis la
